@@ -6,9 +6,8 @@ var getDb = require('mongo-getdb');
 getDb.init('mongodb://localhost/yams_tests');
 
 var getCollection = function (callback) {
-  getDb(function (db) {
-    callback(null, db.collection('sessions'));
-  });
+  getDb()
+    .then(db => callback(null, db.collection('sessions')));
 };
 
 describe('Yams', function () {
@@ -21,25 +20,26 @@ describe('Yams', function () {
     });
   });
 
-  beforeEach(function (done) {
-    db.collection('sessions').deleteMany({}, done);
+  beforeEach(async function () {
+    await db.collection('sessions').deleteMany({})
   });
 
   it('can store a session', function (done) {
     var store = new Yams(getCollection);
     store.set('lalalala', {foo: 'bar', cookie: {}}, function (err) {
       if (err) return done(err);
-      db.collection('sessions').findOne({_id: 'lalalala'}, function (err, session) {
-        if (err) return done(err);
-        expect(session.session).to.be.a('string');
-        expect(JSON.parse(session.session).foo).to.eql('bar');
-        expect(session).to.have.property('expires');
-        expect(session.expires - new Date())
-          .to.be.at.least(1209600000 - 100)
-          .and.below(1209600000); // default options.inactiveTimeout: 1209600000
+      db.collection('sessions').findOne({_id: 'lalalala'})
+        .then(session => {
+          expect(session.session).to.be.a('string');
+          expect(JSON.parse(session.session).foo).to.eql('bar');
+          expect(session).to.have.property('expires');
+          expect(session.expires - new Date())
+            .to.be.at.least(1209600000 - 100)
+            .and.below(1209600000); // default options.inactiveTimeout: 1209600000
 
-        done();
-      });
+          done();
+        },
+        (err) => done(err))
     });
   });
 
@@ -47,17 +47,18 @@ describe('Yams', function () {
     var store = new Yams(getCollection, {serialize: false});
     store.set('lalalala', {foo: 'bar', cookie: {}}, function (err) {
       if (err) return done(err);
-      db.collection('sessions').findOne({_id: 'lalalala'}, function (err, session) {
-        if (err) return done(err);
-        expect(session.session).to.not.be.a('string');
-        expect(session.session.foo).to.eql('bar');
-        expect(session).to.have.property('expires');
-        expect(session.expires - new Date())
-          .to.be.at.least(1209600000 - 100)
-          .and.below(1209600000); // default options.inactiveTimeout: 1209600000
+      db.collection('sessions').findOne({_id: 'lalalala'})
+        .then(session => {
+          expect(session.session).to.not.be.a('string');
+          expect(session.session.foo).to.eql('bar');
+          expect(session).to.have.property('expires');
+          expect(session.expires - new Date())
+            .to.be.at.least(1209600000 - 100)
+            .and.below(1209600000); // default options.inactiveTimeout: 1209600000
 
-        done();
-      });
+          done();
+        },
+        (err) => done(err))
     });
   });
 
@@ -65,21 +66,22 @@ describe('Yams', function () {
     var store = new Yams(getCollection, { inactiveTimeout: 10000, absoluteTimeout: 50000 });
     store.set('lalalala', {foo: 'bar', cookie: {}}, function (err) {
       if (err) return done(err);
-      db.collection('sessions').findOne({_id: 'lalalala'}, function (err, session) {
-        if (err) return done(err);
-        expect(JSON.parse(session.session).foo).to.eql('bar');
-        expect(session).to.have.property('expires');
-        expect(session.expires - new Date())
-          .to.be.at.least(10000 - 100)
-          .and.below(10000);
+      db.collection('sessions').findOne({_id: 'lalalala'})
+        .then(session => {
+          expect(JSON.parse(session.session).foo).to.eql('bar');
+          expect(session).to.have.property('expires');
+          expect(session.expires - new Date())
+            .to.be.at.least(10000 - 100)
+            .and.below(10000);
 
-        expect(session).to.have.property('expiresAbsolute');
-        expect(session.expiresAbsolute - new Date())
-          .to.be.at.least(50000 - 100)
-          .and.below(50000);
+          expect(session).to.have.property('expiresAbsolute');
+          expect(session.expiresAbsolute - new Date())
+            .to.be.at.least(50000 - 100)
+            .and.below(50000);
 
-        done();
-      });
+          done();
+        },
+        (err) => done(err))
     });
   });
 
@@ -92,21 +94,22 @@ describe('Yams', function () {
 
     store.set('lalalala', {foo: 'bar', cookie: {}}, function (err) {
       if (err) return done(err);
-      db.collection('sessions').findOne({_id: 'lalalala'}, function (err, session) {
-        if (err) return done(err);
-        expect(JSON.parse(session.session).foo).to.eql('bar');
-        expect(session).to.have.property('expires');
-        expect(session.expires - new Date())
-          .to.be.at.least(10000000 - 100)
-          .and.below(10000000);
+      db.collection('sessions').findOne({_id: 'lalalala'})
+        .then(session => {
+          expect(JSON.parse(session.session).foo).to.eql('bar');
+          expect(session).to.have.property('expires');
+          expect(session.expires - new Date())
+            .to.be.at.least(10000000 - 100)
+            .and.below(10000000);
 
-        expect(session).to.have.property('expiresAbsolute');
-        expect(session.expiresAbsolute - new Date())
-          .to.be.at.least(50000000 - 100)
-          .and.below(50000000);
+          expect(session).to.have.property('expiresAbsolute');
+          expect(session.expiresAbsolute - new Date())
+            .to.be.at.least(50000000 - 100)
+            .and.below(50000000);
 
-        done();
-      });
+          done();
+        },
+        (err) => done(err))
     });
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "yams",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "description": "Yet Another MongoDB Session store [for Connect]",
   "keywords": [
     "connect",
@@ -20,12 +20,13 @@
   "devDependencies": {
     "chai": "~3.0.0",
     "express-session": ">= 1.0.0",
-    "mocha": "^10.0.0",
-    "mongo-getdb": "^5.0.0",
-    "mongodb": "^4.6.0"
+    "mocha": "^10.0.0"
   },
   "scripts": {
     "test": "mocha --exit"
   },
-  "main": "./lib/yams"
+  "main": "./lib/yams",
+  "peerDependencies": {
+    "mongo-getdb": "^6.2.0"
+  }
 }
